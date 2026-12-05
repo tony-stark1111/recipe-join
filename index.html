@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<!-- Status: written 2026-12-05. A tap-through setup tour for friends joining Recipe (Tailscale, then the invite).
+     The page to send friends; recipe-for-friends.md is the same steps as plain text. Not yet tried by a friend.
+     Tailscale steps checked against tailscale.com/kb/1084, 1020 and 1079 on 2026-12-05. Phone prompts are described,
+     not quoted, because Tailscale's docs don't give their exact wording. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joining Recipe: phone setup</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --paper: #f7f1e6; --raised: #fbf7ef; --sunk: #efe5d4;
+  --ink: #2b2118; --ink-2: #4a3b2d; --muted: #74624f;
+  --rule: #e2d6c3; --rule-strong: #cdbb9f;
+  --accent: #a8432a; --accent-hover: #8c3620; --on-accent: #fff8ef; --accent-soft: #f2dfd2;
+  --good: #4f6b2a; --good-soft: #e3ead3;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1b1611; --raised: #231d17; --sunk: #2b241c;
+    --ink: #f1e8d9; --ink-2: #d9ccb8; --muted: #ad9c85;
+    --rule: #3a3026; --rule-strong: #54463a;
+    --accent: #e08a6a; --accent-hover: #eba184; --on-accent: #1b1611; --accent-soft: rgba(224,138,106,.15);
+    --good: #a9c47a; --good-soft: rgba(169,196,122,.14);
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.5 var(--sans); }
+main { max-width: 34rem; margin: 0 auto; padding: 1.25rem 1.1rem 6.5rem; }
+header { display: flex; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+header svg { width: 44px; height: 44px; flex: none; }
+header .t { font: 600 1.15rem/1.2 var(--serif); }
+header .s { color: var(--muted); font-size: .85rem; }
+
+.device { display: flex; gap: .25rem; padding: .25rem; background: var(--sunk); border-radius: 999px; margin-bottom: 1rem; }
+.device button { flex: 1; border: 0; border-radius: 999px; padding: .55rem; font: 600 .95rem var(--sans);
+  background: transparent; color: var(--ink-2); cursor: pointer; }
+.device button[aria-pressed="true"] { background: var(--raised); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+
+.progress { display: flex; gap: 4px; margin-bottom: .4rem; }
+.progress span { flex: 1; height: 4px; border-radius: 2px; background: var(--rule); }
+.progress span.on { background: var(--accent); }
+.count { color: var(--muted); font-size: .8rem; margin-bottom: .75rem; }
+
+.step { display: none; background: var(--raised); border: 1px solid var(--rule); border-radius: 10px; padding: 1.25rem 1.2rem; }
+.step.on { display: block; }
+.all .step { display: block; margin-bottom: 1rem; }
+.step h2 { font: 600 1.45rem/1.2 var(--serif); margin: .1rem 0 .75rem; }
+.step .num { color: var(--accent); font-weight: 700; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; }
+.step p { margin: .5rem 0; }
+.step ol, .step ul { padding-left: 1.3rem; margin: .5rem 0; }
+.step li { margin: .35rem 0; }
+.step b { color: var(--ink); }
+.ios, .android { display: none; }
+body.is-ios .ios, body.is-android .android { display: revert; }
+
+.note { background: var(--sunk); border-radius: 8px; padding: .7rem .85rem; margin: .8rem 0 .2rem; font-size: .92rem; color: var(--ink-2); }
+.note.good { background: var(--good-soft); }
+.note b { color: var(--ink); }
+.ui { display: inline-block; padding: 0 .4rem; border: 1px solid var(--rule-strong); border-radius: 5px;
+  background: var(--paper); font-weight: 600; font-size: .92em; white-space: nowrap; }
+.links { display: grid; gap: .5rem; margin: .8rem 0; }
+.links div { display: flex; gap: .65rem; align-items: center; padding: .6rem .75rem; border: 1px dashed var(--rule-strong); border-radius: 8px; }
+.links .i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .85rem;
+  background: var(--accent-soft); color: var(--accent); flex: none; }
+.store { display: inline-block; margin: .4rem 0; padding: .55rem .9rem; border-radius: 8px; background: var(--ink); color: var(--paper);
+  text-decoration: none; font-weight: 600; }
+details { border-top: 1px solid var(--rule); padding: .6rem 0; }
+details:first-of-type { border-top: 0; }
+summary { font-weight: 600; cursor: pointer; }
+details p { margin: .4rem 0 0; color: var(--ink-2); }
+
+nav { position: fixed; left: 0; right: 0; bottom: 0; background: var(--paper); border-top: 1px solid var(--rule);
+  padding: .7rem 1.1rem calc(.7rem + env(safe-area-inset-bottom)); }
+nav .in { max-width: 34rem; margin: 0 auto; display: flex; gap: .6rem; }
+nav button { font: 600 1rem var(--sans); border-radius: 8px; padding: .8rem 1rem; cursor: pointer; }
+#back { background: transparent; border: 1px solid var(--rule-strong); color: var(--ink-2); }
+#next { flex: 1; background: var(--accent); border: 0; color: var(--on-accent); }
+#next:hover { background: var(--accent-hover); }
+button:disabled { opacity: .4; cursor: default; }
+.all nav, .all .progress, .all .count { display: none; }
+.toggle-all { display: block; margin: 1rem auto 0; background: none; border: 0; color: var(--muted); text-decoration: underline;
+  font: .85rem var(--sans); cursor: pointer; }
+button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body class="is-ios">
+<main>
+  <header>
+    <svg viewBox="100 100 824 824" aria-hidden="true">
+      <rect x="100" y="100" width="824" height="824" rx="185" fill="#F5F0E8"/>
+      <path d="M292 530V610A160 160 0 0 0 452 770H572A160 160 0 0 0 732 610V530" fill="none" stroke="#1D1B18" stroke-width="84" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M236 530H788" fill="none" stroke="#1D1B18" stroke-width="84" stroke-linecap="round"/>
+      <path d="M444 424C396 312 452 232 616 222C640 372 562 440 444 424Z" fill="#A8432A"/>
+      <path d="M444 424L420 448" fill="none" stroke="#A8432A" stroke-width="40" stroke-linecap="round"/>
+    </svg>
+    <div><div class="t">Joining Recipe</div><div class="s">Setting up your phone, about 10 minutes</div></div>
+  </header>
+
+  <div class="device" role="group" aria-label="Your phone">
+    <button type="button" data-device="ios" aria-pressed="true">iPhone</button>
+    <button type="button" data-device="android" aria-pressed="false">Android</button>
+  </div>
+
+  <div class="progress" aria-hidden="true"></div>
+  <div class="count" aria-live="polite"></div>
+
+  <section class="step" data-title="Before you start">
+    <div class="num">Before you start</div>
+    <h2>Recipe lives on my computer at home</h2>
+    <p>It isn't on the open internet. To reach it, your phone uses a free app called <b>Tailscale</b>, which makes a
+      private connection to my computer, and only to the Recipe app on it.</p>
+    <p>You'll get two links from me:</p>
+    <div class="links">
+      <div><span class="i">1</span><span><b>A Tailscale share link.</b> It lets your phone reach my computer. It lasts 30 days.</span></div>
+      <div><span class="i">2</span><span><b>A Recipe invite link.</b> It makes your Recipe account. It works once and usually lasts <b>24 hours</b>, so do the Tailscale steps first.</span></div>
+    </div>
+    <p>Choose your phone above, then tap <b>Next</b>.</p>
+  </section>
+
+  <section class="step" data-title="Install Tailscale">
+    <div class="num">Step 1</div>
+    <h2>Install Tailscale</h2>
+    <ol>
+      <li class="ios">Open the <b>App Store</b> and search for <b>Tailscale</b>.</li>
+      <li class="android">Open <b>Google Play</b> and search for <b>Tailscale</b>.</li>
+      <li>Check that the maker is <b>Tailscale Inc.</b>, then install it.</li>
+    </ol>
+    <a class="store ios" href="https://apps.apple.com/app/tailscale/id1470499037">Open in the App Store</a>
+    <a class="store android" href="https://play.google.com/store/apps/details?id=com.tailscale.ipn">Open in Google Play</a>
+    <div class="note">It's free for personal use. You don't need to pay for anything.</div>
+  </section>
+
+  <section class="step" data-title="Make a Tailscale account">
+    <div class="num">Step 2</div>
+    <h2>Open it and make your account</h2>
+    <ol>
+      <li>Open Tailscale and tap <span class="ui">Get Started</span>.</li>
+      <li>Your phone asks whether Tailscale may <b>add a VPN</b>. Say yes:
+        <span class="ios">tap <b>Allow</b>, then use your passcode or Face ID if asked.</span>
+        <span class="android">tap <b>OK</b> on the connection request.</span></li>
+      <li>Notifications are up to you. Recipe works either way.</li>
+      <li class="ios">Tap <span class="ui">Log in</span> and choose an account you already have:
+        <b>Apple</b>, <b>Google</b>, <b>Microsoft</b> or <b>GitHub</b>.</li>
+      <li class="android">Tap <span class="ui">Sign in with Google</span> to use your phone's Google account, or
+        <span class="ui">Sign in with other</span> for <b>Microsoft</b>, <b>GitHub</b> or <b>Apple</b>.</li>
+    </ol>
+    <div class="note"><b>Remember which account you picked.</b> You'll use the same one in the next step.
+      Tailscale has no password of its own; it signs you in with that account.</div>
+  </section>
+
+  <section class="step" data-title="Accept my share">
+    <div class="num">Step 3</div>
+    <h2>Accept my share</h2>
+    <ol>
+      <li>Open <b>link 1</b>, the Tailscale share link I sent you.</li>
+      <li>If it asks you to sign in, use <b>the same account as in step 2</b>.</li>
+      <li>Accept the share.</li>
+      <li>Back in the Tailscale app, a computer called <b>alpha-mini</b> now shows in your list.</li>
+    </ol>
+    <div class="note good"><b>What this does and doesn't do:</b> your phone can open Recipe on my computer, and nothing
+      else on it. I can't reach your phone or anything on it. I'll see the email address of the account you used,
+      in my Tailscale list.</div>
+  </section>
+
+  <section class="step" data-title="Switch Tailscale on">
+    <div class="num">Step 4</div>
+    <h2>Switch Tailscale on</h2>
+    <ol>
+      <li>In the Tailscale app, turn on the switch at the top. It should say you're <b>connected</b>.</li>
+      <li class="ios">A small <b>VPN</b> badge appears at the top of your screen while it's on.</li>
+      <li class="android">A small <b>key</b> icon appears in the status bar while it's on.</li>
+    </ol>
+    <div class="note"><b>Keep it on whenever you use Recipe.</b> You can leave it on all the time: your normal
+      browsing and apps still go straight to the internet, not through my computer.</div>
+  </section>
+
+  <section class="step" data-title="Open your Recipe invite">
+    <div class="num">Step 5</div>
+    <h2>Open your Recipe invite</h2>
+    <ol>
+      <li>Copy <b>link 2</b>, the Recipe invite. It starts with <b>https://alpha-mini.</b></li>
+      <li class="ios">Paste it into <b>Safari</b>. Don't open it inside WhatsApp, Instagram or a mail app's own viewer.</li>
+      <li class="android">Paste it into <b>Chrome</b>. Don't open it inside WhatsApp, Instagram or a mail app's own viewer.</li>
+      <li>Pick a <b>username</b> and a <b>password of at least 10 characters</b>. Let your phone save the password.</li>
+    </ol>
+    <div class="note">If the page doesn't load, check Tailscale is still switched on. If it says the link has run out,
+      ask me for a new one.</div>
+  </section>
+
+  <section class="step" data-title="Add it to your home screen">
+    <div class="num">Step 6</div>
+    <h2>Add Recipe to your home screen</h2>
+    <ol class="ios">
+      <li>In Safari, tap <b>Share</b> (the square with an arrow).</li>
+      <li>Tap <span class="ui">Add to Home Screen</span>, then <span class="ui">Add</span>.</li>
+      <li>Open Recipe from its new icon and sign in once more.</li>
+    </ol>
+    <ol class="android">
+      <li>In Chrome, tap the <b>⋮</b> menu.</li>
+      <li>Tap <span class="ui">Add to Home screen</span>, then <span class="ui">Install</span>.</li>
+      <li>Open Recipe from its new icon.</li>
+    </ol>
+    <p>The first time you're in, Recipe shows you around.</p>
+  </section>
+
+  <section class="step" data-title="All set">
+    <div class="num">You're in</div>
+    <h2>All set</h2>
+    <p>Your scans, recipes and changes are yours: other people using Recipe don't see them.</p>
+    <details><summary>Recipe won't open</summary>
+      <p>Open Tailscale and check it's switched on. If it is, my computer may be off or restarting: tell me.</p></details>
+    <details><summary>I forgot my password</summary>
+      <p>Ask me for a reset link.</p></details>
+    <details><summary>I got a new phone</summary>
+      <p>Install Tailscale on it and sign in with the same account as before. My share comes with you. Then sign in
+        to Recipe.</p></details>
+    <details><summary>Can I stop using it?</summary>
+      <p>Yes. Tell me and I'll remove your account. You can delete the Tailscale app whenever you like.</p></details>
+    <div class="note"><b>Allergies:</b> Recipe can be wrong. If anyone eating has an allergy, check every ingredient
+      yourself.</div>
+  </section>
+
+  <button type="button" class="toggle-all" id="toggle-all">Show all steps on one page</button>
+</main>
+
+<nav>
+  <div class="in">
+    <button type="button" id="back">Back</button>
+    <button type="button" id="next">Next</button>
+  </div>
+</nav>
+
+<script>
+(() => {
+  const steps = [...document.querySelectorAll('.step')];
+  const bar = document.querySelector('.progress');
+  const count = document.querySelector('.count');
+  const back = document.getElementById('back'), next = document.getElementById('next');
+  let at = 0;
+  steps.forEach(() => bar.appendChild(document.createElement('span')));
+
+  function show(i) {
+    at = Math.max(0, Math.min(steps.length - 1, i));
+    steps.forEach((s, j) => s.classList.toggle('on', j === at));
+    [...bar.children].forEach((b, j) => b.classList.toggle('on', j <= at));
+    count.textContent = `${at + 1} of ${steps.length}: ${steps[at].dataset.title}`;
+    back.disabled = at === 0;
+    next.textContent = at === 0 ? 'Start' : at === steps.length - 1 ? 'Back to the start' : 'Next';
+  }
+  back.onclick = () => { show(at - 1); scrollTo(0, 0); };
+  next.onclick = () => { show(at === steps.length - 1 ? 0 : at + 1); scrollTo(0, 0); };
+  addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') next.click();
+    if (e.key === 'ArrowLeft' && !back.disabled) back.click();
+  });
+
+  function device(d) {
+    document.body.classList.toggle('is-ios', d === 'ios');
+    document.body.classList.toggle('is-android', d === 'android');
+    document.querySelectorAll('[data-device]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.device === d)));
+    try { localStorage.setItem('recipe-tour-device', d); } catch (_) {}
+  }
+  document.querySelectorAll('[data-device]').forEach(b => b.onclick = () => device(b.dataset.device));
+  let saved = null;
+  try { saved = localStorage.getItem('recipe-tour-device'); } catch (_) {}
+  device(saved || (/android/i.test(navigator.userAgent) ? 'android' : 'ios'));
+
+  const all = document.getElementById('toggle-all');
+  all.onclick = () => {
+    const on = document.body.classList.toggle('all');
+    all.textContent = on ? 'Show one step at a time' : 'Show all steps on one page';
+  };
+  show(0);
+})();
+</script>
+</body>
+</html>
